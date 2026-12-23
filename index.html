@@ -125,9 +125,9 @@ const SCENES = [
      { say: "Esme", text: "It looks like it is going to start snowing! " },
      { say: "Esme", text: "I haven’t had a white Christmas in so long! " },
      { sprite: "Esme", set: "thinking" },
-     { music: "music/iloveyou.m4a", volume: 0.5 }, 
-     { say: "Esme", text: " I should call my mum and tell her" },
-     { narr: "*ring ring*" }, 
+     { say: "Esme", text: " I should call my mum and tell her!" },
+    { music: "music/iloveyou.m4a", volume: 0.5 }, 
+     { narr: "*ring ring*" },
      { narr: "*ring ring*" }, 
      { narr: "*ring ring*" }, 
      { place: "Mum", x: 60, face: "left" },
@@ -136,16 +136,16 @@ const SCENES = [
      { say: "Esme", text: "Mum! It’s snowing in Canada!" },
      { say: "Mum", text: "Oh wow, how magical! " },
      { say: "Mum", text: "You know it hasn’t snowed here in a while... " },
-     { say: "Mum", text: "and I’ll tell you the other thing, I was with my friend, Hilary" },
-     { say: "Mum", text: "you know Hilary, Hilary Ball,  " },
-     { say: "Mum", text: "She lives outside Bath, on the Wells Road,   " },
-     { say: "Mum", text: "anyway I was talking with her," },
-     { say: "Mum", text: "well we were in Frome," },
-     { say: "Mum", text: "a lovely cafe in Frome, at the top of Catherine Hill, you know the one," },
-     { say: "Mum", text: "lovely sandwiches and soups," },
-     { say: "Mum", text: "well you’ll never guess what she was telling me…" },
+     { say: "Mum", text: "Speaking of snow, I was with my friend Hilary" },
+     { say: "Mum", text: "you know Hilary, Hilary Ball?  " },
+     { say: "Mum", text: "She lives outside Bath, on the Wells Road...  " },
+     { say: "Mum", text: "anyway I was talking with her-" },
+     { say: "Mum", text: "well we were in Frome-" },
+     { say: "Mum", text: "that sweet wee cafe in Frome, at the top of Catherine Hill, you know the one..." },
+     { say: "Mum", text: "lovely sandwiches and soups-" },
+     { say: "Mum", text: "well you’ll never guess what she was telling me..." },
      { narr: "They talked on the phone for hours" }, 
-     { narr: "about friends and family, gossip and hearsay, and Esme felt the warmth of her mother radiating through the phone on the cold Winter day" },
+     { narr: "about friends and family, gossip and hearsay, and Esme felt the warmth of her mother radiating through the phone on the cold Winter day." },
      { music: "", volume: 0.5 }, 
 
     ],
@@ -162,8 +162,119 @@ const SCENES = [
      { say: "Esme", text: "this is all so confusing" },
      { sprite: "Esme", set: "thinking" }, 
      { say: "Esme", text: "Maybe if I called Dad he would have some good advice?" },
+     { music: "music/bowie.m4a", volume: 0.5 },
+     { narr: "*ring ring*" },  
+     { narr: "*ring ring*" }, 
+     { place: "Dad", x: 60, face: "right" },
+      { say: "Dad", text: "*snuffle snuffle*" },
+      { say: "Dad", text: "*snuffle snuffle*" },
+      { say: "Dad", text: "Hello?" },
+      { sprite: "Esme", set: "sad" }, 
+      { say: "Esme", text: "Dad I'm so stressed about my PhD!" },
+     { say: "Esme", text: "I think I'm going to fail!" },
+     { say: "Esme", text: "I'm so lost..." },
+      { say: "Dad", text: "You don't need to worry about anything sweatpea." },
+      { sprite: "Esme", set: "normal" },
+      { say: "Dad", text: "Everyone goes through this, I'm here for you." },
+      { say: "Dad", text: "Here's what you need to do..." },
+      { narr: "They talked on the phone until Esme calmed down." }, 
+      { narr: "Dad gave Esme all the wisdom he had gathered over the last few decades." }, 
+      { narr: "Publications, conferences, doubts, ego... " }, 
+       { narr: "Esme felt so lucky to have someone who had already gone through it show her the way." }, 
+       { music: "", volume: 0.5 }, 
+       ],
+  },
+  {
+    title: "Chapter 3",
+    backdrop: [],
+    steps: [
+      { place: "Esme", x: 10, face: "right" },
+     { sprite: "Esme", set: "normal" },  
+    { say: "Esme", text: "WOW! That was the best movie I have EVER SEEN!" },
+    { sprite: "Esme", set: "sad" },  
+     { say: "Esme", text: "But I don't have anyone to talk to about it..." },
+     { say: "Esme", text: "no one likes movies like I do." },
+     { sprite: "Esme", set: "thinking" }, 
+     { say: "Esme", text: "Maybe Martha has seen it too? She always has good takes, and we always have a laugh when we chat!" },
+    { narr: "*ring ring*" },
      { narr: "*ring ring*" }, 
      { narr: "*ring ring*" }, 
+     { narr: "*ring ring*" },
+     { narr: "*ring ring*" }, 
+     { narr: "*ring ring*" }, 
+      { sprite: "Esme", set: "sad" },  
+         { music: "music/blink.m4a", volume: 0.5 },
+     { say: "Esme", text: "Oh no...maybe she's busy..." },
+     { narr: "...Hi Ez!" },
+     { place: "Martha", x: 60, face: "right" },
+      { sprite: "Esme", set: "normal" }, 
+       { say: "Esme", text: "Hey Martha! You'll never guess what I just watched..." },
+       { say: "Martha", text: "Omg is it the new ******** movie?" },
+       { say: "Esme", text: "YESSSS" },
+       { say: "Martha", text: "Isn't it amazing?" },
+       { say: "Martha", text: " I cried" },
+       { say: "Martha", text: "like" },
+       { say: "Martha", text: "actual tears!" },
+       { say: "Esme", text: "I was thinking of you the whole time I watched it!" },
+       { say: "Martha", text: "Owh that's sweet. You know we're actually meeting with the director next week" },
+       { say: "Martha", text: "Liza really wants me to jump on a call with him, because I was sent this amazing script about..." },
+       { say: "Martha", text: "-well, it's like a classic Queer love story-" },
+       { say: "Martha", text: "but it's set during the Jurassic era," },
+       { say: "Martha", text: "and the main girl is a sea anenome..." },
+       { say: "Martha", text: "We're thinking about trying to get Chloë Sevigny..." },
+       { narr: "They talked on the phone until Martha had to go to sleep." }, 
+       { narr: "They cried with laughter as they reminisced about friends they hadnt seen in years," }, 
+        { narr: "old loves," }, 
+        { narr: "family," }, 
+      { narr: "online takes," }, 
+      { narr: "and European soundcloud rappers." }, 
+      { narr: "Esme felt so grateful to have a sister so similar to her, whom she can tell everything to." }, 
+      { music: "", volume: 0.5 },
+       ],
+  },
+  {
+    title: "Chapter 4",
+    backdrop: [],
+    steps: [
+
+     { narr: "It's December 25th." },  
+     { music: "music/nye.m4a", volume: 0.5 },
+    { narr: "Christmas fell down on a snowy Montreal." }, 
+      { narr: "Whilst they weren't together," }, 
+      { narr: "the Hood family felt eachother's love spread across the ocean." }, 
+      { narr: "When Esme drank Bailey's and watched Mary Poppins," }, 
+      { narr: "she thought of her family and all the Christmas's that had past" }, 
+      { narr: "...and whilst her heart ached for her family..." }, 
+      { narr: "she smiled at the knowledge they were only a phone call away." }, 
+      { narr: "...Or maybe..." }, 
+      { narr: "...they were even closer than they realised..." }, 
+      { narr: "...look behind you." }, 
+      { narr: "Only joking." }, 
+      { narr: "Gotcha!" }, 
+      { narr: "Sorry." }, 
+      { narr: "I couldn't resist!" }, 
+      { narr: "..." }, 
+      { narr: "..." }, 
+      { narr: "Martha's mad at me now." }, 
+      { narr: "You can't stay mad at me!" }, 
+      { narr: "It's Christmas!" }, 
+      { narr: "I'm sorry I'm not there," }, 
+      { narr: "but hopefully this little game made you feel like I was there" }, 
+      { narr: "just for a little bit." }, 
+      { narr: "I love and miss you all." }, 
+      { narr: "Merry Christmas <3" }, 
+   
+
+
+
+
+
+       
+       
+       
+     
+
+
 
     ],
   },
@@ -196,40 +307,63 @@ const SCENES = [
    { sprite: "bob", set: "happy" } switches both the body image and the portrait.
    ===================================================================== */
 const CHARS = {
-     Esme: {
-       name: "Esme",                 // name shown in the text box
-       color: "#6857bd",            // colour of the name
-       voice: 1.2,                  // pitch of the text blips (1 = narrator, higher = squeakier)
-       height: 6,                   // height on stage, in text lines (stage = 14 lines)
-       images: {                    // drawn FACING RIGHT, mirrored automatically
-         normal: "img/Esme_normhap.png",
-         sad:  "img/Esme_sad.png",
-         thinking:  "img/Esme_thinking.png",
-         // walk frames (optional): if present, they play while walking
-         // normal_walk: ["img/bob-walk1.png", "img/bob-walk2.png"],
-       },
-       portraits: {                 // one face per image name (optional)
-         normal: "img/Esme_normhap.png",
-         sad:  "img/Esme_sad.png",
-         thinking:  "img/Esme_thinking.png",
-       },
-     },
-     Mum: {
-       name: "Mum",                 // name shown in the text box
-       color: "#579bbd",            // colour of the name
-       voice: 1.9,                  // pitch of the text blips (1 = narrator, higher = squeakier)
-       height: 6,                   // height on stage, in text lines (stage = 14 lines)
-       images: {                    // drawn FACING RIGHT, mirrored automatically
-         normal: "img/Mum.png",
-         // walk frames (optional): if present, they play while walking
-         // normal_walk: ["img/bob-walk1.png", "img/bob-walk2.png"],
-       },
-       portraits: {                 // one face per image name (optional)
-        normal: "img/Mum.png",
-       },
-     },
-   };
+  Esme: {
+    name: "Esme",                 // name shown in the text box
+    color: "#6857bd",             // colour of the name
+    voice: 1.2,                   // pitch of the text blips (1 = narrator, higher = squeakier)
+    height: 6,                    // height on stage, in text lines (stage = 14 lines)
+    images: {                     // drawn FACING RIGHT, mirrored automatically
+      normal: "img/Esme_normhap.png",
+      sad: "img/Esme_sad.png",
+      thinking: "img/Esme_thinking.png",
+      // walk frames (optional): if present, they play while walking
+      // normal_walk: ["img/bob-walk1.png", "img/bob-walk2.png"],
+    },
+    portraits: {                  // one face per image name (optional)
+      normal: "img/Esme_normhap.png",
+      sad: "img/Esme_sad.png",
+      thinking: "img/Esme_thinking.png",
+    },
+  },   
 
+  Mum: {
+    name: "Mum",
+    color: "#579bbd",
+    voice: 1.9,
+    height: 6,
+    images: {
+      normal: "img/Mum.png",
+    },
+    portraits: {
+      normal: "img/Mum.png",
+    },
+  },   
+
+  Dad: {
+    name: "Dad",
+    color: "#78a851",
+    voice: 0.5,
+    height: 6,
+    images: {
+      normal: "img/Dad.png",
+    },
+    portraits: {
+      normal: "img/Dad.png",
+    },
+  },   // <-- closes Dad
+  Martha: {
+    name: "Martha",
+    color: "#e06e02",
+    voice: 2,
+    height: 6,
+    images: {
+      normal: "img/Martha.png",
+    },
+    portraits: {
+      normal: "img/Martha.png",
+    },
+  },  
+};     // <-- closes CHARS
 /* ============================ engine ============================ */
 const W = 80, H = 14;
 const $ = id => document.getElementById(id);
