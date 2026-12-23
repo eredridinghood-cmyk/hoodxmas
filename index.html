@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas away from home</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: blank terminal, ready for a story / IDEA: an empty stage between two lines
+   PICTURE: the 80 x 14 ASCII stage / COLOUR: pure black, soft grey ink
+   TYPE: IBM Plex Mono everywhere / LAYOUT: story box on top, stage, help below */
+:root{color-scheme:dark;--bg:#000;--ink:#d8d8d0;--dim:#5a5a55}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;overflow-x:clip;min-height:100vh;display:flex;justify-content:center}
+pre{margin:0;font:inherit;white-space:pre;line-height:1.15}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#game{width:100%;max-width:1000px;padding:clamp(16px,3vw,40px) max(3vw,12px);cursor:pointer;user-select:none;outline:none}
+.top{display:flex;justify-content:space-between;gap:8px;color:var(--dim);font-size:13px;margin-bottom:14px}
+#box{display:flex;gap:1.4em;align-items:flex-start;min-height:9.5em;padding:0 0 14px}
+#portrait{flex:none;height:8em;width:auto;max-width:30%;object-fit:contain}
+#portrait[hidden]{display:none}
+#scene{position:relative}
+#actors{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.actor{position:absolute;bottom:0;transition:left .11s linear}
+.actor img{display:block;height:100%;width:auto}
+.actor.left img{transform:scaleX(-1)}
+.actor.bob img{animation:bob .28s steps(2) infinite}
+@keyframes bob{50%{translate:0 -4%}}
+.emote{position:absolute;bottom:100%;left:50%;translate:-50% 0;color:#fff;font-weight:600;font-size:clamp(14px,2vw,20px)}
+#txt{flex:1;font-size:clamp(15px,2.1vw,18px);line-height:1.55;padding-top:.2em}
+#who{display:block;font-weight:600;margin-bottom:.3em}
+#who:empty{display:none}
+#line{white-space:pre-wrap}
+.caret{display:inline-block;width:.6em;animation:blink 1s steps(1) infinite;color:var(--dim)}
+@keyframes blink{50%{opacity:0}}
+.rule{color:var(--dim)}
+#stage.fade{animation:fadein .7s ease-out}@keyframes fadein{from{opacity:0}}
+#stage .dim{color:var(--dim)}#stage .ttl{color:var(--ink)}
+.help{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;color:var(--dim);font-size:13px;margin-top:12px}
+#next{color:var(--ink);animation:blink 1.2s steps(1) infinite}
+#next.off{visibility:hidden}
+</style>
+<div id="game" tabindex="0" aria-label="ASCII narrative game, press space to continue">
+  <div class="top"><span id="gtitle"></span><span><span id="mute"></span> &nbsp;<span id="count"></span></span></div>
+  <div id="box"><img id="portrait" alt="" hidden><div id="txt"><span id="who"></span><span id="line"></span><span class="caret">_</span></div></div>
+  <pre class="rule" id="r1"></pre>
+  <div id="scene"><pre id="stage" aria-hidden="true"></pre><div id="actors"></div></div>
+  <pre class="rule" id="r2"></pre>
+  <div class="help"><span>space · enter · click: continue &nbsp;—&nbsp; R: restart &nbsp;—&nbsp; M: sound on/off</span><span id="next">[ next ▸ ]</span></div>
+</div>
+
+<script>
+{
+/* =====================================================================
+   GAME TITLE (shown top left)
+   ===================================================================== */
+const GAME_TITLE = "Christmas Away From Home";
+
+/* =====================================================================
+   INTRO — screens shown before the game, in order.
+   Each one stays "ms" milliseconds (space skips ahead), then the game
+   waits on START_TEXT until the player presses space.
+   ===================================================================== */
+const INTRO = [
+  {
+    text: "All must be gathered around for the christmas magic to work",
+    ms: 3500,
+  },
+  { text: "Ready ?", ms: 2500 },
+];
+const START_TEXT = "[ press space to start ]";
+
+/* =====================================================================
+   SOUND EFFECTS — built-in sounds by default, or your own files
+   ===================================================================== */
+const SFX = {
+  enabled: true,
+  type: "",            // sound for each letter: "" = built-in blip, or a file like "sfx/type.wav"
+  click: "",           // sound when you click / press space: "" = built-in click, or "sfx/click.wav"
+  typeVolume: 0.25,    // 0 to 1
+  clickVolume: 0.4,    // 0 to 1
+  typeEvery: 2,        // one blip every N letters (1 = every letter)
+};
+
+/* =====================================================================
+   SCENES — add as many as you want, they play in order.
+   Each scene:
+   {
+     title: "Scene 1",            // optional title card shown before the scene ("" = none)
+     music: "music/scene1.mp3",   // optional music, loops during the scene
+                                  //   leave it out = the previous music keeps playing
+                                  //   music: ""    = silence
+     volume: 0.8,                 // optional, 0 to 1 (default 1)
+     backdrop: [                  // optional ASCII drawing, up to 14 lines of 80 characters
+       "                ",
+     ],
+     steps: [ ... ]               // what happens in the scene, in order
+   }
+
+   Available steps:
+   { narr: "text" }                       narrator text (\n = new line)
+   { say: "id", text: "..." }             a character speaks (portrait shown)
+   { place: "id", x: 10, face: "left" }   places a character instantly (x = column 0 to 79)
+   { move: "id", to: 30 }                 walks to column 30 (add wait: false to not wait)
+   { face: "id", dir: "left" }            turns around
+   { sprite: "id", set: "name" }          switches to another image of that character
+   { emote: "id", text: "!" }             small symbol above the head
+   { pause: 800 }                         waits (ms)
+   { music: "music/x.mp3", volume: 0.5 }  changes the music in the middle of a scene ("" = silence)
+   ===================================================================== */
+const SCENES = [
+
+  {
+    title: "Chapter 1",
+    backdrop: [],
+    steps: [
+     { place: "Esme", x: 10, face: "right" },
+     { sprite: "Esme", set: "normal" },
+     { say: "Esme", text: "WOW, what a beautiful day in Montreal! " },
+     { say: "Esme", text: "It looks like it is going to start snowing! " },
+     { say: "Esme", text: "I haven’t had a white Christmas in so long! " },
+     { sprite: "Esme", set: "thinking" },
+     { music: "music/iloveyou.m4a", volume: 0.5 }, 
+     { say: "Esme", text: " I should call my mum and tell her" },
+     { narr: "*ring ring*" }, 
+     { narr: "*ring ring*" }, 
+     { narr: "*ring ring*" }, 
+     { place: "Mum", x: 60, face: "left" },
+     { say: "Mum", text: "Hello? " },
+     { sprite: "Esme", set: "normal" },
+     { say: "Esme", text: "Mum! It’s snowing in Canada!" },
+     { say: "Mum", text: "Oh wow, how magical! " },
+     { say: "Mum", text: "You know it hasn’t snowed here in a while... " },
+     { say: "Mum", text: "and I’ll tell you the other thing, I was with my friend, Hilary" },
+     { say: "Mum", text: "you know Hilary, Hilary Ball,  " },
+     { say: "Mum", text: "She lives outside Bath, on the Wells Road,   " },
+     { say: "Mum", text: "anyway I was talking with her," },
+     { say: "Mum", text: "well we were in Frome," },
+     { say: "Mum", text: "a lovely cafe in Frome, at the top of Catherine Hill, you know the one," },
+     { say: "Mum", text: "lovely sandwiches and soups," },
+     { say: "Mum", text: "well you’ll never guess what she was telling me…" },
+     { narr: "They talked on the phone for hours" }, 
+     { narr: "about friends and family, gossip and hearsay, and Esme felt the warmth of her mother radiating through the phone on the cold Winter day" },
+     { music: "", volume: 0.5 }, 
+
+    ],
+  },
+  {
+    title: "Chapter 2",
+    backdrop: [],
+    steps: [
+     
+     { place: "Esme", x: 10, face: "right" },
+     { sprite: "Esme", set: "sad" }, 
+     { say: "Esme", text: "OOOOO I’m just so stressed about my PhD" },
+     { say: "Esme", text: "I don’t know what I’m doing and I have no confidence..." },
+     { say: "Esme", text: "this is all so confusing" },
+     { sprite: "Esme", set: "thinking" }, 
+     { say: "Esme", text: "Maybe if I called Dad he would have some good advice?" },
+     { narr: "*ring ring*" }, 
+     { narr: "*ring ring*" }, 
+
+    ],
+  },
+  // etc...
+
+];
+
+/* =====================================================================
+   CHARACTERS — PNG images. Put your files in an "img" folder next to this page.
+   Template (remove the // to use it):
+
+   const CHARS = {
+     bob: {
+       name: "Bob",                 // name shown in the text box
+       color: "#7fd6e0",            // colour of the name
+       voice: 1.3,                  // pitch of the text blips (1 = narrator, higher = squeakier)
+       height: 6,                   // height on stage, in text lines (stage = 14 lines)
+       images: {                    // drawn FACING RIGHT, mirrored automatically
+         normal: "img/bob.png",
+         happy:  "img/bob-happy.png",
+         // walk frames (optional): if present, they play while walking
+         // normal_walk: ["img/bob-walk1.png", "img/bob-walk2.png"],
+       },
+       portraits: {                 // one face per image name (optional)
+         normal: "img/bob-face.png",
+         happy:  "img/bob-face-happy.png",
+       },
+     },
+   };
+   { sprite: "bob", set: "happy" } switches both the body image and the portrait.
+   ===================================================================== */
+const CHARS = {
+     Esme: {
+       name: "Esme",                 // name shown in the text box
+       color: "#6857bd",            // colour of the name
+       voice: 1.2,                  // pitch of the text blips (1 = narrator, higher = squeakier)
+       height: 6,                   // height on stage, in text lines (stage = 14 lines)
+       images: {                    // drawn FACING RIGHT, mirrored automatically
+         normal: "img/Esme_normhap.png",
+         sad:  "img/Esme_sad.png",
+         thinking:  "img/Esme_thinking.png",
+         // walk frames (optional): if present, they play while walking
+         // normal_walk: ["img/bob-walk1.png", "img/bob-walk2.png"],
+       },
+       portraits: {                 // one face per image name (optional)
+         normal: "img/Esme_normhap.png",
+         sad:  "img/Esme_sad.png",
+         thinking:  "img/Esme_thinking.png",
+       },
+     },
+     Mum: {
+       name: "Mum",                 // name shown in the text box
+       color: "#579bbd",            // colour of the name
+       voice: 1.9,                  // pitch of the text blips (1 = narrator, higher = squeakier)
+       height: 6,                   // height on stage, in text lines (stage = 14 lines)
+       images: {                    // drawn FACING RIGHT, mirrored automatically
+         normal: "img/Mum.png",
+         // walk frames (optional): if present, they play while walking
+         // normal_walk: ["img/bob-walk1.png", "img/bob-walk2.png"],
+       },
+       portraits: {                 // one face per image name (optional)
+        normal: "img/Mum.png",
+       },
+     },
+   };
+
+/* ============================ engine ============================ */
+const W = 80, H = 14;
+const $ = id => document.getElementById(id);
+const stage = $("stage"), game = $("game");
+const SWAP = { "/": "\\", "\\": "/", "(": ")", ")": "(", "<": ">", ">": "<", "[": "]", "]": "[", "{": "}", "}": "{" };
+const mirror = rows => { const w = Math.max(...rows.map(r => r.length));
+  return rows.map(r => [...r.padEnd(w)].reverse().map(c => SWAP[c] || c).join("")); };
+const esc = s => s.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+const now = () => performance.now();
+
+/* every scene becomes: a "scene" marker followed by its steps */
+const STEPS = SCENES.flatMap((s, n) => [{ scene: n }, ...(s.steps || [])]);
+const style = document.createElement("style");
+style.textContent = Object.entries(CHARS).map(([id, c]) => `.c-${id}{color:${c.color || "inherit"}}`).join("");
+document.head.appendChild(style);
+const actors = $("actors");
+for (const [id, c] of Object.entries(CHARS)) {
+  c.base = c.state = Object.keys(c.images).find(k => !k.endsWith("_walk"));
+  Object.assign(c, { x: -30, target: null, face: "right", step: 0, emote: null });
+  c.el = document.createElement("div"); c.el.className = "actor";
+  c.el.style.height = ((c.height || 6) / H * 100) + "%";
+  c.img = document.createElement("img"); c.img.alt = c.name || id;
+  c.em = document.createElement("span"); c.em.className = "emote";
+  c.el.append(c.em, c.img); actors.appendChild(c.el);
+}
+function drawActors() {
+  for (const c of Object.values(CHARS)) {
+    const walking = c.target !== null, frames = c.images[c.state + "_walk"];
+    const src = walking && frames ? frames[c.step % frames.length] : c.images[c.state];
+    if (c.img.getAttribute("src") !== src) c.img.src = src;
+    c.el.style.left = (c.x / W * 100) + "%";
+    c.el.classList.toggle("left", c.face === "left");
+    c.el.classList.toggle("bob", walking && !frames);
+    c.el.style.visibility = titleText || !started ? "hidden" : "visible";
+    c.em.textContent = c.emote && now() < c.emote.until ? c.emote.text : "";
+  }
+}
+$("r1").textContent = $("r2").textContent = "─".repeat(W);
+$("gtitle").textContent = GAME_TITLE;
+
+let t = 0, buf, cls, current = null, titleText = "";
+function put(x, y, rows, k) {
+  rows.forEach((row, j) => [...row].forEach((ch, i) => {
+    const X = x + i, Y = y + j;
+    if (ch !== " " && X >= 0 && X < W && Y >= 0 && Y < H) { buf[Y][X] = ch; cls[Y][X] = k; }
+  }));
+}
+function draw() {
+  buf = Array.from({ length: H }, () => Array(W).fill(" "));
+  cls = Array.from({ length: H }, () => Array(W).fill(""));
+  if (!started) {
+    const scr = INTRO[introIdx] || { text: START_TEXT };
+    const lines = [...(scr.art || []), ...(scr.art ? [""] : []), scr.text || ""];
+    const top = Math.floor((H - lines.length) / 2);
+    lines.forEach((l, j) => put(Math.floor((W - l.length) / 2), top + j, [l], j < lines.length - 1 ? "dim" : "ttl"));
+  } else if (titleText) {
+    put(Math.floor((W - titleText.length) / 2), 6, [titleText], "ttl");
+  } else if (current) {
+    put(0, 0, current.backdrop || [], "dim");
+  }
+  stage.innerHTML = buf.map((row, y) => {
+    let out = "", cur = null, run = "";
+    row.forEach((ch, x) => { const k = cls[y][x];
+      if (k !== cur) { if (run) out += cur ? `<span class="${cur}">${esc(run)}</span>` : esc(run); run = ""; cur = k; }
+      run += ch; });
+    return out + (cur ? `<span class="${cur}">${esc(run)}</span>` : esc(run));
+  }).join("\n");
+}
+
+/* text box + typewriter */
+let full = "", shown = 0, speaker = null, typing = false;
+function setBox(id, text) {
+  speaker = id ? CHARS[id] : null;
+  $("who").textContent = speaker ? speaker.name : "";
+  $("who").className = speaker ? "c-" + id : "";
+  full = text; shown = 0; typing = !!text; $("line").textContent = "";
+  $("next").classList.add("off");
+  drawPortrait();
+}
+function drawPortrait() {
+  const p = speaker && speaker.portraits && (speaker.portraits[speaker.state] || Object.values(speaker.portraits)[0]);
+  const el = $("portrait");
+  if (p) { if (el.getAttribute("src") !== p) el.src = p; el.hidden = false; } else { el.hidden = true; el.removeAttribute("src"); }
+}
+
+/* music: one track at a time, crossfade between tracks */
+let audio = null, audioSrc = "", audioVol = 1, muted = false;
+function fade(a, to, ms, done) {
+  const from = a.volume, t0 = now();
+  const id = setInterval(() => {
+    const k = Math.min(1, (now() - t0) / ms);
+    a.volume = Math.max(0, Math.min(1, from + (to - from) * k));
+    if (k >= 1) { clearInterval(id); done && done(); }
+  }, 40);
+}
+function playMusic(src, vol = 1) {
+  if (src === audioSrc) { audioVol = vol; if (audio && !muted) fade(audio, vol, 600); return; }
+  if (audio) { const old = audio; fade(old, 0, 3000, () => old.pause()); }
+  audio = null; audioSrc = src || ""; audioVol = vol;
+  if (!src) return;
+  audio = new Audio(src); audio.loop = true; audio.volume = 0;
+  audio.play().catch(() => {});
+  if (!muted) fade(audio, vol, 1200);
+}
+function toggleMute() {
+  muted = !muted;
+  if (audio) fade(audio, muted ? 0 : audioVol, 300);
+  $("mute").textContent = muted ? "sound off" : "";
+}
+
+/* sound effects */
+let actx = null;
+function ctx() { if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } return actx; }
+function playFile(src, vol, rate = 1) {
+  try { const a = new Audio(src); a.volume = vol; a.playbackRate = rate; a.preservesPitch = false; a.play().catch(() => {}); } catch (e) {}
+}
+function tone(type, f0, f1, dur, vol) {
+  const c = ctx(); if (!c) return;
+  const o = c.createOscillator(), g = c.createGain(), t0 = c.currentTime;
+  o.type = type; o.frequency.setValueAtTime(f0, t0); o.frequency.exponentialRampToValueAtTime(f1, t0 + dur);
+  g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g).connect(c.destination); o.start(t0); o.stop(t0 + dur + 0.02);
+}
+function sfxType() {
+  if (!SFX.enabled || muted) return;
+  const pitch = (speaker && speaker.voice) || 1, jitter = 0.94 + Math.random() * 0.12;
+  if (SFX.type) playFile(SFX.type, SFX.typeVolume, pitch * jitter);
+  else tone("square", 520 * pitch * jitter, 480 * pitch * jitter, 0.035, SFX.typeVolume * 0.25);
+}
+function sfxClick() {
+  if (!SFX.enabled || muted) return;
+  if (SFX.click) playFile(SFX.click, SFX.clickVolume);
+  else tone("triangle", 1100, 260, 0.07, SFX.clickVolume * 0.6);
+}
+
+/* script runner */
+let i = -1, blockedBy = null, pauseUntil = 0, ended = false, started = false, introIdx = 0, introUntil = 0;
+function refade() { stage.classList.remove("fade"); void stage.offsetWidth; stage.classList.add("fade"); }
+function showIntro(n) { introIdx = n; introUntil = now() + ((INTRO[n] && INTRO[n].ms) || 0); refade(); draw(); }
+function next() {
+  if (!started) {
+    if (introIdx < INTRO.length) { showIntro(introIdx + 1); return; }
+    started = true; refade();
+  }
+  if (typing) { shown = full.length; return; }
+  if (titleText && pauseUntil) { pauseUntil = now(); return; }
+  if (blockedBy || pauseUntil) return;
+  if (ended) return restart();
+  if (i >= STEPS.length - 1) { ended = true; setBox(null, "The End.\nPress space to play again."); return; }
+  run(STEPS[++i]);
+}
+function run(s) {
+  const c = CHARS[s.say || s.move || s.place || s.face || s.sprite || s.emote];
+  if (s.scene !== undefined) {
+    current = SCENES[s.scene];
+    $("count").textContent = `scene ${s.scene + 1} / ${SCENES.length}`;
+    for (const k of Object.values(CHARS)) Object.assign(k, { x: -30, target: null, emote: null });
+    if (current.music !== undefined) playMusic(current.music, current.volume ?? 1);
+    setBox(null, ""); titleText = current.title || "";
+    if (titleText) pauseUntil = now() + 5000; else next();
+  }
+  else if (s.narr !== undefined) setBox(null, s.narr);
+  else if (s.say) setBox(s.say, s.text);
+  else if (s.pause) pauseUntil = now() + s.pause;
+  else if (s.music !== undefined) { playMusic(s.music, s.volume ?? 1); next(); }
+  else if (!c) next();
+  else if (s.move !== undefined) { c.target = s.to; c.face = s.to < c.x ? "left" : "right"; if (s.wait !== false) blockedBy = c; else next(); }
+  else if (s.place) { c.x = s.x; c.target = null; if (s.face) c.face = s.face; next(); }
+  else if (s.face) { c.face = s.dir; next(); }
+  else if (s.sprite) { c.state = s.set; if (speaker === c) drawPortrait(); next(); }
+  else if (s.emote) { c.emote = { text: s.text, until: now() + 1800 }; next(); }
+}
+function restart() {
+  for (const c of Object.values(CHARS)) Object.assign(c, { x: -30, target: null, state: c.base, emote: null });
+  playMusic(""); i = -1; blockedBy = null; pauseUntil = 0; typing = false; ended = false; titleText = ""; next();
+}
+
+function tick() {
+  t++;
+  for (const c of Object.values(CHARS)) if (c.target !== null) {
+    c.step++;
+    const d = c.target - c.x;
+    if (Math.abs(d) <= 1) { c.x = c.target; c.target = null; if (blockedBy === c) { blockedBy = null; next(); } }
+    else c.x += Math.sign(d);
+  }
+  if (!started && introIdx < INTRO.length && now() >= introUntil) showIntro(introIdx + 1);
+  if (pauseUntil && now() >= pauseUntil) { pauseUntil = 0; titleText = ""; next(); }
+  draw(); drawActors();
+}
+function type() {
+  if (typing) {
+    shown = Math.min(full.length, shown + 1);
+    if (/[\p{L}\p{N}]/u.test(full[shown - 1]) && shown % SFX.typeEvery === 0) sfxType();
+    $("line").textContent = full.slice(0, shown);
+    if (shown >= full.length) { typing = false; $("next").classList.remove("off"); }
+  }
+}
+
+/* sizing: the 80-column stage always fills the width */
+function fit() {
+  const probe = document.createElement("pre"); probe.textContent = "M".repeat(100);
+  probe.style.cssText = "position:absolute;visibility:hidden;font-size:100px"; document.body.appendChild(probe);
+  const ratio = probe.getBoundingClientRect().width / 10000; probe.remove();
+  const px = Math.min(18, (game.clientWidth - parseFloat(getComputedStyle(game).paddingLeft) * 2) / (W * ratio));
+  for (const el of [stage, $("r1"), $("r2")]) el.style.fontSize = px + "px";
+}
+const ro = new ResizeObserver(fit); ro.observe(game);
+document.fonts && document.fonts.ready.then(fit);
+
+game.addEventListener("click", () => { ctx(); sfxClick(); next(); });
+addEventListener("keydown", e => {
+  if (e.key === " " || e.key === "Enter") { e.preventDefault(); ctx(); sfxClick(); next(); }
+  if (e.key === "r" || e.key === "R") { started = true; restart(); }
+  if (e.key === "m" || e.key === "M") toggleMute();
+});
+setInterval(tick, 110);
+setInterval(type, 28);
+game.focus();
+showIntro(0);
+}
+</script>
+</body>
+</html>
